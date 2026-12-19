@@ -1,311 +1,406 @@
-INTEGRATING WEARABLE DATA AND ENVIRONMENTAL SIGNALS FOR OUTBREAK PREDICTION IN INDIA USING HYBRID ML MODELS
+# Integrating Wearable Data and Environmental Signals for Outbreak Prediction in India Using Hybrid ML Models
 
-Context-Aware Disease Outbreak Prediction Through Multimodal Machine Learning
+### A Context-Aware Multimodal Machine Learning Framework for Early Disease Outbreak Prediction
 
-An AI/ML research project exploring how wearable-derived physiological signals and environmental conditions can be integrated to improve early disease outbreak detection in India.
+**Combining wearable-derived physiological signals, environmental intelligence and hybrid machine learning to investigate more reliable and context-aware disease outbreak surveillance in India.**
 
-PROJECT OVERVIEW
+---
 
-Traditional disease surveillance systems often depend on retrospective clinical reports and hospital-based observations, which can delay the identification of emerging outbreaks. Although wearable devices enable continuous monitoring of physiological parameters, physiological deviations alone are not necessarily indicative of infectious disease. Environmental stressors such as elevated temperatures can produce similar physiological responses, resulting in false outbreak alerts.
+## Project Overview
 
-This project proposes a hierarchical hybrid machine learning framework that integrates individual-level physiological anomalies with population-level environmental context to distinguish genuine outbreak-related patterns from environmentally induced physiological stress.
+Traditional disease surveillance systems often rely on retrospective clinical reports and hospital-based observations, which can delay the identification of emerging outbreaks. Although wearable devices enable continuous monitoring of physiological parameters, deviations in heart rate, activity and sleep patterns are not necessarily indicative of infectious disease.
 
-The central research contribution is a structured, three-stage decision-level fusion architecture that independently models physiological and environmental anomalies before integrating their outputs to estimate regional outbreak risk.
+Environmental stressors, particularly elevated temperatures, can produce similar physiological responses, potentially resulting in false outbreak alerts.
 
-The framework is designed with India's diverse climatic conditions, public health challenges and resource-constrained surveillance environment in mind.
+This project proposes a hierarchical hybrid machine learning framework that integrates individual-level physiological anomalies with population-level environmental context to distinguish potential outbreak-related patterns from environmentally induced physiological stress.
 
-RESEARCH OBJECTIVES
+The central research contribution is a **three-stage decision-level fusion architecture** that independently models physiological and environmental anomalies before integrating their outputs to estimate regional outbreak risk.
 
-Develop a multimodal framework integrating wearable physiological data and environmental signals for outbreak surveillance.
+Designed around India's diverse climatic conditions and public health challenges, the framework investigates how multimodal machine learning can support more reliable, interpretable and scalable disease surveillance.
 
-Identify abnormal physiological patterns using personalized baseline modelling.
+## Research Objectives
 
-Capture environmental anomalies that may influence physiological behaviour.
+- Develop a multimodal machine learning framework integrating wearable physiological data and environmental signals for outbreak surveillance.
+- Identify abnormal physiological patterns using personalised baseline modelling.
+- Detect environmental anomalies that may influence physiological behaviour.
+- Distinguish environmentally induced stress from coordinated population-level physiological deviations.
+- Reduce false outbreak alerts while preserving sensitivity to potential outbreak patterns.
+- Improve interpretability through structured decision-level fusion and feature contribution analysis.
+- Investigate the effectiveness of hybrid machine learning architectures across simulated and independently evaluated real-world datasets.
 
-Distinguish environmentally induced stress from coordinated population-level physiological deviations.
+---
 
-Reduce false outbreak alerts while maintaining sensitivity to genuine outbreak patterns.
-
-Improve interpretability through structured decision-level fusion and feature contribution analysis.
-
-PROPOSED ARCHITECTURE
+## Proposed Architecture
 
 The framework consists of three interconnected machine learning models.
 
-MODEL A — PHYSIOLOGICAL ANOMALY DETECTION
+### Model A — Physiological Anomaly Detection
 
-Architecture: LSTM-Based Autoencoder
+<badge color="info">LSTM Autoencoder</badge>
 
-Model A learns normal physiological behaviour from wearable-derived time-series data.
+**Objective:** Identify deviations from normal physiological behaviour using wearable-derived time-series data.
 
-Uses an LSTM-based autoencoder to learn temporal physiological patterns.
+Model A learns temporal physiological patterns through an LSTM-based autoencoder trained on normal physiological observations using an unsupervised learning approach.
 
-Trained on normal physiological observations using an unsupervised learning approach.
+The model uses reconstruction error to quantify deviations from learned physiological baselines. Higher reconstruction errors indicate potentially anomalous physiological behaviour.
 
-Uses reconstruction error to quantify deviations from learned individual baselines.
+Primary input signals include:
 
-Higher reconstruction errors indicate potentially anomalous physiological behaviour.
+- Heart rate.
+- Hourly step count.
+- Sleep duration.
+- Derived physiological indicators, including estimated temperature and SpO₂ proxies.
 
-Primary input signals include heart rate, hourly step count, sleep duration and derived physiological indicators such as estimated temperature and SpO₂ proxies.
+### Model B — Environmental Anomaly Detection
 
-MODEL B — ENVIRONMENTAL ANOMALY DETECTION
+<badge color="info">Isolation Forest</badge>
 
-Architecture: Isolation Forest
+**Objective:** Identify unusual environmental conditions that may influence physiological measurements.
 
-Model B independently identifies unusual environmental patterns.
+Model B independently detects environmental deviations using Isolation Forest.
 
-Uses Isolation Forest to learn relationships between environmental observations.
+Its primary functions include:
 
-Analyses temperature and precipitation patterns.
+- Analysing temperature and precipitation patterns.
+- Learning relationships between environmental observations.
+- Detecting deviations from learned environmental baselines.
+- Generating environmental anomaly scores for subsequent outbreak inference.
 
-Detects deviations from learned environmental baselines.
+### Model C — Context-Aware Outbreak Inference
 
-Generates environmental anomaly scores to provide contextual information for subsequent outbreak inference.
+<badge color="success">Hybrid Supervised Learning</badge>
 
-MODEL C — CONTEXT-AWARE OUTBREAK INFERENCE
+**Architectures:** Logistic Regression, Random Forest and XGBoost.
 
-Architectures: Logistic Regression, Random Forest and XGBoost
+Model C integrates anomaly representations generated by Models A and B to estimate outbreak probability at the region-day level.
 
-Model C integrates the anomaly representations generated by Models A and B.
+Engineered features include:
 
-Engineered features include mean physiological anomaly across individuals, standard deviation of physiological anomalies, proportion of anomalous individuals, environmental anomaly scores and lagged environmental anomaly features at 7-day and 14-day intervals.
+- Mean physiological anomaly across individuals.
+- Standard deviation of physiological anomalies.
+- Proportion of anomalous individuals.
+- Environmental anomaly scores.
+- Lagged environmental anomaly features at 7-day and 14-day intervals.
 
-The model estimates outbreak probability at the region-day level.
+Multiple supervised classifiers are evaluated to investigate the effectiveness of decision-level fusion compared with alternative modelling strategies.
 
-Multiple supervised classifiers are evaluated to investigate the effectiveness of the proposed decision-level fusion architecture.
+### Overall Architecture
 
-DATA SOURCES
+```text
+          WEARABLE PHYSIOLOGICAL DATA
+        Heart Rate | Steps | Sleep
+                    |
+                    v
+          MODEL A: LSTM AUTOENCODER
+                    |
+                    v
+          Physiological Anomaly Scores
+                    |
+                    |
+                    +-------------------+
+                                        |
+                                        v
+                                  MODEL C
+                              DECISION-LEVEL
+                                  FUSION
+                                        |
+                                        v
+                             Logistic Regression
+                               Random Forest
+                                  XGBoost
+                                        |
+                                        v
+                            REGIONAL OUTBREAK
+                                PROBABILITY
+                                        ^
+                                        |
+                    +-------------------+
+                    |
+                    ^
+          Environmental Anomaly Scores
+                    ^
+                    |
+          MODEL B: ISOLATION FOREST
+                    ^
+                    |
+          TEMPERATURE AND PRECIPITATION
+                    |
+                    ^
+              METEOROLOGICAL DATA
+```
 
-The research combines multiple publicly available datasets and environmental information sources.
+---
 
-Fitbit Wearable Dataset
+## Data Sources and Experimental Scope
 
-Used for physiological monitoring through heart rate, steps and sleep measurements.
+The research combines wearable physiological measurements, meteorological observations and epidemiological information from multiple publicly available sources.
 
-Meteostat API
+### Fitbit Wearable Dataset
 
-Used to obtain environmental observations, including temperature and precipitation.
+Used to investigate individual physiological behaviour through:
 
-EpiClim Dataset
+- Heart rate.
+- Daily and hourly activity.
+- Sleep measurements.
+
+### Meteostat API
+
+Used to obtain environmental observations, including:
+
+- Temperature.
+- Precipitation.
+- Meteorological variations.
+
+### EpiClim Dataset
 
 Used for district-level epidemiological and climate-related surveillance information.
 
-Geographical scope includes India, with environmental validation across Maharashtra, Karnataka, West Bengal, Kerala and Tamil Nadu.
+### Geographical Scope
 
-The experimental framework also includes a simulated population distributed across three regions: North, Central and South.
+The research considers India, with environmental validation across:
 
-METHODOLOGY
+- Maharashtra.
+- Karnataka.
+- West Bengal.
+- Kerala.
+- Tamil Nadu.
 
-The implementation follows a structured machine learning pipeline.
+The simulation framework additionally includes a population distributed across three geographical regions: North, Central and South.
 
-1. Data Acquisition
+---
+
+## Research Methodology
+
+The implementation follows a structured machine learning pipeline consisting of six major stages.
+
+### 1. Data Acquisition
 
 Collection of wearable physiological measurements and meteorological observations from publicly available sources.
 
-2. Data Preprocessing
+### 2. Data Preprocessing
 
-Timestamp standardisation, temporal aggregation, outlier handling, missing-value treatment and alignment of heterogeneous data streams.
+Preparation and alignment of heterogeneous data streams through:
 
-3. Feature Engineering
+- Timestamp standardisation.
+- Temporal aggregation.
+- Outlier handling.
+- Missing-value treatment.
+- Data integration.
+
+### 3. Feature Engineering
 
 Extraction of physiological and environmental anomaly representations, including activity-aware physiological indicators and lagged environmental features.
 
-4. Independent Anomaly Detection
+### 4. Independent Anomaly Detection
 
-Training of an LSTM autoencoder for physiological anomaly detection and an Isolation Forest for environmental anomaly detection.
+Training two independent unsupervised learning models:
 
-5. Decision-Level Fusion
+- LSTM Autoencoder for physiological anomaly detection.
+- Isolation Forest for environmental anomaly detection.
 
-Integration of the independently generated anomaly scores using supervised machine learning classifiers.
+### 5. Decision-Level Multimodal Fusion
 
-6. Evaluation and Explainability
+Integration of independently generated anomaly scores using supervised machine learning classifiers.
 
-Assessment of outbreak discrimination, false-alert reduction, model robustness and feature contributions.
+This stage combines individual physiological deviations with environmental context to estimate regional outbreak risk.
 
-EXPERIMENTAL RESULTS
+### 6. Evaluation and Explainability
 
-The proposed framework was evaluated using both controlled simulation-based experiments and independent real-world datasets.
+Assessment of:
 
-SIMULATION-BASED PERFORMANCE
+- Outbreak discrimination.
+- False-alert reduction.
+- Model robustness.
+- Feature contributions.
+- Generalisation across evaluated datasets.
+
+---
+
+## Experimental Results
+
+The proposed framework was evaluated using controlled simulation-based experiments and independent real-world datasets.
+
+### 1. Simulation-Based Model Performance
 
 The following results were obtained for the evaluated Model C classifiers.
 
-Logistic Regression
+| Model | ROC-AUC | Accuracy | Precision | Recall |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.8968 | 0.5902 | 0.1037 | 0.85 |
+| Random Forest | 0.9731 | 0.9809 | 0.8421 | 0.80 |
+| XGBoost | **0.9777** | **0.9836** | **0.85** | **0.85** |
 
-ROC-AUC: 0.8968
-Accuracy: 0.5902
-Precision: 0.1037
-Recall: 0.85
+XGBoost achieved the highest ROC-AUC of **0.9777**, with an accuracy of 98.36% in the controlled simulation setting.
 
-Random Forest
+These findings demonstrate strong discriminatory performance under the evaluated simulated conditions.
 
-ROC-AUC: 0.9731
-Accuracy: 0.9809
-Precision: 0.8421
-Recall: 0.80
+### 2. Real-World Validation
 
-XGBoost
+The framework was additionally investigated using independently evaluated real-world physiological, environmental and epidemiological datasets.
 
-ROC-AUC: 0.9777
-Accuracy: 0.9836
-Precision: 0.85
-Recall: 0.85
+| Approach | Synthetic ROC-AUC | Real-World ROC-AUC |
+|---|---:|---:|
+| Threshold Baseline | 0.842 | 0.545 |
+| Time-Series Baseline | 0.569 | 0.574 |
+| Early-Fusion Baseline | 0.912 | 0.544 |
+| Proposed Model C | **0.973** | **0.720** |
 
-XGBoost achieved the highest ROC-AUC of 0.9777, demonstrating strong discriminatory performance in the controlled simulation setting.
+The proposed Model C achieved a real-world ROC-AUC of **0.72**, outperforming the evaluated baseline approaches.
 
-REAL-WORLD VALIDATION
+This represents an improvement of 0.176 over the strongest baseline in the reported real-world comparison.
 
-The proposed framework was additionally evaluated using independent real-world physiological, environmental and epidemiological datasets.
+The result highlights the potential of incorporating physiological and environmental context into outbreak inference, while further end-to-end validation remains necessary.
 
-Threshold Baseline
+### 3. Robustness to Environmental Stress
 
-Synthetic ROC-AUC: 0.842
-Real-World ROC-AUC: 0.545
+One of the most important findings concerns the influence of environmental context on false outbreak alerts.
 
-Time-Series Baseline
+During simulated environmental stress conditions, the wearable-only model generated substantially more false detections.
 
-Synthetic ROC-AUC: 0.569
-Real-World ROC-AUC: 0.574
+By incorporating environmental anomaly information at the decision level, the proposed framework reduced stress-induced false detections by approximately **70% while preserving outbreak sensitivity**.
 
-Early-Fusion Baseline
+This finding supports the importance of distinguishing environmental confounding from potential population-level physiological anomalies.
 
-Synthetic ROC-AUC: 0.912
-Real-World ROC-AUC: 0.544
+### 4. Explainability and Feature Contributions
 
-Proposed Model C
+Feature contribution analysis identified the proportion of individuals exhibiting physiological anomalies as the strongest contributor to outbreak inference.
 
-Synthetic ROC-AUC: 0.973
-Real-World ROC-AUC: 0.720
+Environmental anomaly scores provided additional contextual information, helping suppress outbreak predictions when physiological deviations coincided with elevated environmental stress.
 
-The proposed framework achieved a real-world ROC-AUC of 0.72, outperforming the evaluated baseline approaches.
+This supports the central research hypothesis that coordinated population-level physiological deviations may be more informative for outbreak inference than isolated individual anomalies.
 
-ROBUSTNESS TO ENVIRONMENTAL STRESS
+---
 
-One of the key findings was the impact of environmental context on reducing false outbreak alerts.
+## Key Research Contributions
 
-During simulated environmental stress conditions, the wearable-only model generated substantially more false alerts.
-
-By incorporating environmental anomaly information at the decision level, the proposed framework reduced stress-induced false detections by approximately 70 percent while preserving outbreak sensitivity.
-
-EXPLAINABILITY AND FEATURE CONTRIBUTIONS
-
-Feature contribution analysis indicated that the proportion of individuals exhibiting physiological anomalies was the strongest contributor to outbreak inference.
-
-Environmental anomaly scores contributed contextually by helping suppress outbreak predictions when physiological deviations coincided with elevated environmental stress.
-
-This supports the central hypothesis that coordinated population-level physiological deviations are more informative for outbreak inference than isolated individual anomalies.
-
-KEY RESEARCH CONTRIBUTIONS
-
-Hierarchical Hybrid Architecture
+### 1. Hierarchical Hybrid Machine Learning Architecture
 
 A three-stage framework combining unsupervised physiological anomaly detection, unsupervised environmental anomaly detection and supervised outbreak inference.
 
-Decision-Level Multimodal Fusion
+### 2. Decision-Level Multimodal Fusion
 
-Integration of heterogeneous signals after independent anomaly modelling, allowing environmental context to condition physiological interpretation.
+Integration of heterogeneous physiological and environmental signals after independent anomaly modelling, allowing environmental context to condition physiological interpretation.
 
-Environmental Confounding Reduction
+### 3. Environmental Confounding Reduction
 
-Demonstration of approximately 70 percent fewer stress-induced false alerts under simulated environmental perturbations.
+Demonstration of approximately 70% fewer stress-induced false alerts under simulated environmental perturbations.
 
-Population-Level Inference
+### 4. Population-Level Inference
 
 Incorporation of population coherence and inter-individual physiological variability into regional outbreak estimation.
 
-Explainable Predictions
+### 5. Explainable Machine Learning
 
-Feature contribution analysis to investigate the role of physiological and environmental signals in outbreak inference.
+Feature contribution analysis to investigate the relative importance of physiological and environmental information in outbreak inference.
 
-Real-World Validation
+### 6. Real-World Evaluation
 
-Evaluation using independent wearable, meteorological and epidemiological datasets across multiple Indian states.
+Evaluation of the proposed framework and its constituent approaches using independent real-world physiological, meteorological and epidemiological datasets.
 
-TECHNOLOGIES AND MACHINE LEARNING COMPONENTS
+---
 
-Python
+## Technologies and Machine Learning Components
 
-LSTM Autoencoder
+**Programming and Data Processing**
+- Python
+- Pandas
+- NumPy
 
-Isolation Forest
+**Machine Learning and Deep Learning**
+- LSTM Autoencoder
+- Isolation Forest
+- Logistic Regression
+- Random Forest
+- XGBoost
 
-Logistic Regression
+**Research and Analytical Methods**
+- Time-Series Analysis
+- Multimodal Data Integration
+- Feature Engineering
+- Anomaly Detection
+- Decision-Level Fusion
+- Explainable Model Analysis
+- ROC-AUC-Based Evaluation
 
-Random Forest
+---
 
-XGBoost
-
-Time-Series Analysis
-
-Multimodal Data Integration
-
-Feature Engineering
-
-Explainable Model Analysis
-
-ROC-AUC-Based Evaluation
-
-RESEARCH LIMITATIONS AND FUTURE SCOPE
+## Research Limitations and Future Scope
 
 Although the proposed framework demonstrates promising results, several limitations remain.
 
-The complete multimodal framework is validated through simulation, while its constituent modalities are evaluated independently on real-world datasets.
+- The complete multimodal framework is validated through simulation, while its constituent modalities are evaluated independently on real-world datasets.
+- The environmental observations used in the initial simulation are based on Delhi's 2016 meteorological data.
+- The simulated population and outbreak conditions may not capture the full complexity of real-world epidemiological behaviour.
+- Additional contextual information, such as mobility and social interaction data, could improve outbreak inference.
+- Finer temporal and geographical resolutions could help capture short-term behavioural variations.
+- Further validation across diverse geographical regions and larger population datasets is required.
 
-The environmental observations used in the initial simulation are based on Delhi's 2016 meteorological data.
+### Future Research Directions
 
-The simulated population and outbreak conditions may not capture the full complexity of real-world epidemiological behaviour.
+Potential extensions include:
 
-Additional contextual information, such as mobility and social interaction data, could improve outbreak inference.
+- Integration of additional environmental and epidemiological indicators.
+- Incorporation of mobility and population-level behavioural information.
+- Expansion to finer district-level and temporal predictions.
+- Improved cross-regional generalisation.
+- Privacy-preserving and decentralised learning approaches.
+- Larger-scale validation using longitudinal real-world datasets.
 
-Finer temporal and geographical resolutions could help capture short-term behavioural variations.
+---
 
-Future research will investigate privacy-preserving and decentralised learning approaches to support population-scale deployment.
-
-CONCLUSION
+## Conclusion
 
 This project investigates a context-aware approach to disease outbreak prediction by combining wearable-derived physiological signals with environmental information.
 
 Rather than interpreting physiological anomalies in isolation, the proposed framework introduces environmental context at the decision stage, allowing the system to distinguish environmentally induced physiological stress from coordinated population-level deviations.
 
-The findings highlight the importance of structured multimodal learning, interpretable machine learning and context-aware inference in developing more robust outbreak surveillance systems.
+The experimental findings demonstrate strong performance in controlled simulations, while independent real-world evaluation achieves an ROC-AUC of 0.72 for the proposed Model C.
 
-The broader objective is to contribute towards intelligent, scalable and context-sensitive public health monitoring solutions for India.
+The approximately 70% reduction in simulated stress-induced false detections further highlights the potential value of environmental context in reducing misleading outbreak alerts.
 
-AUTHORS
+Overall, the research demonstrates how hierarchical machine learning, multimodal fusion and interpretable modelling can contribute towards more robust and context-sensitive public health surveillance systems.
 
-Yukti Bagaria
+---
 
-Department of Computer Engineering
-Mukesh Patel School of Technology Management and Engineering
+## Authors
+
+**Yukti Bagaria**  
+Department of Computer Engineering  
+Mukesh Patel School of Technology Management and Engineering  
 NMIMS University, Mumbai
 
-Shweta Loonkar
-
+**Shweta Loonkar**  
 MPSTME, NMIMS University, Mumbai
 
-Karishma Desai
-
+**Karishma Desai**  
 S.P. Jain Global School of Management, Mumbai
 
-REFERENCES AND DATA SOURCES
+---
 
-Fitbit Dataset
+## References and Data Sources
+
+**Fitbit Dataset**
+
 https://www.kaggle.com/datasets/animeshmahajan/fitbit-dataset
 
-Meteostat
+**Meteostat**
+
 https://meteostat.net/
 
-EpiClim Dataset
+**EpiClim Dataset**
+
 https://doi.org/10.5281/zenodo.14580510
 
-Crowd-sourced Fitbit Dataset
+**Crowd-sourced Fitbit Dataset**
+
 https://doi.org/10.5281/zenodo.53894
 
-RESEARCH FOCUS
+---
 
-Artificial Intelligence
-Machine Learning
-Healthcare Analytics
-Multimodal Learning
-Epidemiological Surveillance
-Explainable AI
+## Research Areas
+
+Artificial Intelligence · Machine Learning · Healthcare Analytics · Multimodal Learning · Epidemiological Surveillance · Anomaly Detection · Explainable AI · Time-Series Modelling · Public Health Informatics
+
+---
+
+**Research Focus:** Developing context-aware machine learning systems that integrate physiological and environmental intelligence to investigate more reliable approaches to early disease outbreak surveillance.
