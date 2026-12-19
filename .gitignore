@@ -1,0 +1,15 @@
+@"
+# Temporary model files
+temp_model_c_for_shap.pkl
+
+# Python environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+"@ | Out-File -Encoding utf8 .gitignore
